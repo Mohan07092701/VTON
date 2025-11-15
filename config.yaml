@@ -1,0 +1,115 @@
+# ============================================================
+#                SAREE VTON HYBRID — CONFIG FILE
+# ============================================================
+
+# ------------------------------------------------------------
+# DATA PATHS
+# ------------------------------------------------------------
+paths:
+  # Input folders
+  saree_images: "data/sarees/images"        # saree images + YOLO labels (*.txt)
+  person_images: "data/persons/images"      # person images
+
+  # Workspace (auto-generated folders)
+  textures_out: "outputs/textures"
+  person_seg_out: "outputs/segmentation"
+  occlusion_out: "outputs/occlusion"
+  pose_out: "outputs/pose"
+  warp_out: "outputs/warp"
+  coarse_out: "outputs/coarse"
+  targets_out: "outputs/targets"
+
+  # Final dataset folder (train-ready images)
+  dataset_out: "dataset/train_data"
+
+  # Model checkpoint output folder
+  ckpt_dir: "checkpoints"
+
+  # YOLO model directory (auto-downloaded)
+  weights_dir: "weights"
+
+
+# ------------------------------------------------------------
+# MODEL WEIGHTS (Auto-downloaded)
+# ------------------------------------------------------------
+weights:
+  yolo_segment: "weights/yolov11-seg.pt"
+  yolo_pose: "weights/yolov11-pose.pt"
+  refiner_ckpt: "checkpoints/epoch_1.pth"   # default for inference
+
+
+# ------------------------------------------------------------
+# IMAGE SETTINGS
+# ------------------------------------------------------------
+image:
+  size: 1024        # training + inference resolution
+  keep_aspect: false
+
+
+# ------------------------------------------------------------
+# TRAINING SETTINGS
+# ------------------------------------------------------------
+train:
+  batch_size: 4          # A100 recommended: 8–16, increase if memory allows
+  lr: 0.0001
+  epochs: 25
+  num_workers: 4
+  use_amp: true          # FP16 mixed precision
+  save_every: 1          # save checkpoint every epoch
+
+
+# ------------------------------------------------------------
+# TPS WARP PARAMETERS
+# ------------------------------------------------------------
+tps:
+  control_points: 16         # denser for better warp
+  regularization: 0.01
+  output_size: 1024
+
+
+# ------------------------------------------------------------
+# YOLO SETTINGS
+# ------------------------------------------------------------
+yolo:
+  conf_threshold: 0.30
+  iou_threshold: 0.45
+  use_gpu: true
+  device: "cuda"
+
+
+# ------------------------------------------------------------
+# OCCLUSION SETTINGS
+# ------------------------------------------------------------
+occlusion:
+  enable: true
+  dilation: 5
+  blur: 7
+
+
+# ------------------------------------------------------------
+# INFERENCE SETTINGS
+# ------------------------------------------------------------
+inference:
+  blend_alpha: 0.85
+  cuda: true
+
+
+# ------------------------------------------------------------
+# EVALUATION SETTINGS
+# ------------------------------------------------------------
+evaluation:
+  metrics:
+    - "LPIPS"
+    - "SSIM"
+    - "PSNR"
+  save_vis: true
+  output_dir: "evaluation/results"
+
+
+# ------------------------------------------------------------
+# TENSORRT EXPORT SETTINGS
+# ------------------------------------------------------------
+tensorrt:
+  fp16: true
+  batch_size: 1
+  output_engine: "trt/refiner.plan"
